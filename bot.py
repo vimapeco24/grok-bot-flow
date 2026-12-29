@@ -12,7 +12,7 @@ POSITION_PCT = 0.25      # fracción del equity por trade
 STOP_LOSS = -0.04
 TP_LADDER = [0.5, 1.5, 3.0]   # TP1, TP2, TP3 (+50%, +150%, +300%)
 GATES = ["Rug", "Bundle", "Whales", "Heat"]
-LIVE = os.getenv("FEED", "sim") == "live"
+LIVE = os.getenv("FEED", "live") == "live"
 WINDOW = int(os.getenv("WINDOW", 20))  # segundos de observación antes de evaluar (live)
 SLIP = 0.01
 MAX_DAILY_LOSS = float(os.getenv('MAX_DAILY_LOSS', 0.15))  # pausa compras si el equity cae 15% en el día

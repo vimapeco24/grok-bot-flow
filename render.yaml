@@ -10,6 +10,6 @@ services:
       - key: PYTHON_VERSION
         value: 3.12.7
       - key: FEED
-        value: sim
+        value: live
       - key: DASH_PASSWORD
         sync: false      # lo pones tú en el panel de Render
