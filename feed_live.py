@@ -4,6 +4,8 @@ import websockets
 
 SUPPLY = 1_000_000_000
 RPC_URL = os.getenv("RPC_URL", "https://api.mainnet-beta.solana.com")
+PP_KEY = os.getenv("PUMPPORTAL_API_KEY")  # nunca imprimir ni versionar
+WS_URL = "wss://pumpportal.fun/api/data" + (f"?api-key={PP_KEY}" if PP_KEY else "")
 SMART = set()
 if os.path.exists("smart_wallets.txt"):
     SMART = {l.strip() for l in open("smart_wallets.txt") if l.strip() and not l.startswith("#")}
@@ -18,7 +20,7 @@ class LiveFeed:
         self.loop = asyncio.get_running_loop()
         while True:
             try:
-                async with websockets.connect("wss://pumpportal.fun/api/data", ping_interval=20) as ws:
+                async with websockets.connect(WS_URL, ping_interval=20) as ws:
                     self.ws = ws
                     await ws.send(json.dumps({"method": "subscribeNewToken"}))
                     for m in list(self.coins): await ws.send(json.dumps({"method": "subscribeTokenTrade", "keys": [m]}))
@@ -31,7 +33,7 @@ class LiveFeed:
             asyncio.run_coroutine_threadsafe(self.ws.send(json.dumps({"method": method, "keys": [mint]})), self.loop)
 
     def _on(self, m):
-        if "message" in m and "API key" in str(m["message"]): self.error = "PumpPortal exige API key con 0.02 SOL para recibir trades"
+        if "message" in m and "API key" in str(m["message"]): self.error = "PumpPortal rechazo los trades: falta PUMPPORTAL_API_KEY o no tiene 0.02 SOL" if not PP_KEY else "PumpPortal rechazo la API key (revisa que tenga 0.02 SOL)"
         tx, mint = m.get("txType"), m.get("mint")
         if not mint: return
         now = time.time()

@@ -23,3 +23,5 @@ Para operar real hay que reemplazar `new_coin` por un feed real (pump.fun/Helius
 PumpPortal solo entrega trades por token (subscribeTokenTrade) con una API key financiada con 0.02 SOL (~$3).
 Sin eso solo llegan los eventos de creación y los gates Bundle/Whales/Heat no tienen datos.
 Alternativas: pagar esa API key, o usar RPC/websocket de Helius (plan gratis) leyendo el programa de pump.fun (requiere desarrollo extra).
+
+Para trades reales: define la variable de entorno PUMPPORTAL_API_KEY (en Render: Environment). No la pongas en el codigo.
