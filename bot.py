@@ -165,13 +165,13 @@ class Bot:
         exp = sum(self.pnls) / n
         return {"trades": n, "win_rate": round(len(w) / n * 100), "expectancy": round(exp * 100, 2),
                 "max_dd": round(self.max_dd * 100, 1), "need": 200,
-                "ready": n >= 200 and exp > 0.02 and self.max_dd < 0.30}
+                "ready": LIVE and n >= 200 and exp > 0.02 and self.max_dd < 0.30}
 
     def guide(self):
         r = self.readiness(); n = r["trades"]
         has_w = os.path.exists("smart_wallets.txt") and any(l.strip() and not l.startswith("#") for l in open("smart_wallets.txt"))
         steps = [
-            ("Bot corriendo en papel con datos reales", True),
+            ("Bot corriendo en papel " + ("con datos reales" if LIVE else "con datos SIMULADOS (no valen)"), LIVE),
             ("Agregar wallets smart a smart_wallets.txt (opcional, mejora el gate Whales)", has_w),
             (f"Juntar 200 trades de papel ({n}/200). Solo espera, no hagas nada", n >= 200),
             ("Resultado bueno: expectativa > +2% por trade y drawdown < 30%", r["ready"]),
@@ -184,6 +184,8 @@ class Bot:
             msg = "Tu unica tarea: dejar el bot encendido. No depositar nada todavia."
         else:
             msg = "Hay ventaja en papel. Puedes pedir la version con dinero real, con monto minimo."
+        if not LIVE:
+            msg = "MODO SIMULADO: todos estos numeros son inventados por el programa. No significan ganancias. No deposites nada."
         if LIVE and self.feed and self.feed.error:
             msg = "FEED INCOMPLETO: " + self.feed.error + ". Sin trades, los gates 2-4 y los precios no funcionan. Ver README."
         return {"steps": [{"text": t, "done": d} for t, d in steps], "current": cur, "msg": msg}
