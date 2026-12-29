@@ -1,0 +1,50 @@
+<!doctype html><meta charset=utf-8><title>Grok Bot Flow</title>
+<style>
+body{margin:0;background:#0a0e17;color:#cfd6e4;font:13px ui-monospace,Menlo,monospace}
+header{padding:12px 18px;display:flex;gap:14px;align-items:center;border-bottom:1px solid #1d2638}
+.pill{padding:3px 10px;border-radius:12px;background:#12301f;color:#4ade80}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px}
+.card{background:#101726;border:1px solid #1d2638;border-radius:8px;padding:12px}
+.big{font-size:42px;color:#fff;font-weight:700}.g{color:#4ade80}.r{color:#f87171}.y{color:#fbbf24}
+.gates{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.gate{border:1px solid #fbbf24;border-radius:8px;padding:8px;text-align:center}
+.gate b{font-size:22px;color:#f87171}
+.coin{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #1a2233}
+.k{text-decoration:line-through;color:#8a93a6}
+canvas{width:100%;height:150px}
+</style>
+<header><b>Grok Bot Flow</b><span id=mode class=pill></span><span id=up></span><span id=wl></span></header>
+<div class=card style="margin:12px"><b>Guia paso a paso</b><div id=gd></div></div>
+<div class=card style="margin:12px"><b>Cuando llegue el momento (paso 5): donde poner los $20</b>
+<div>1. Crea una wallet NUEVA en Phantom (phantom.com). Guarda la frase de 12 palabras en papel. Nunca la compartas ni la pegues en ningun sitio.</div>
+<div>2. Compra SOL en un exchange conocido (Coinbase, Binance, Kraken) y envialo a la direccion de tu wallet Phantom. Deposita solo los $20 mas un poco para fees.</div>
+<div>3. Para operar usa pump.fun o Jupiter (jup.ag) conectando Phantom. Verifica siempre la direccion web exacta.</div>
+<div class=r>Nada de esto antes de completar los pasos 1 a 4. Ninguna plataforma "bot" debe pedirte la frase secreta ni la clave privada.</div></div>
+<div class=grid>
+<div class=card><div>Wallet · equity</div><div class=big id=eq></div><div id=sub></div><canvas id=ch width=600 height=150></canvas></div>
+<div class=card><div>Gates (fail one = killed)</div><div class=gates id=gates></div><div id=funnel style="margin-top:8px"></div></div>
+<div class=card><div>Listo para dinero real?</div><div id=rd></div></div>
+<div class=card><div>Incoming coins</div><div id=coins></div></div>
+<div class=card><div>Live positions</div><div id=pos></div><div style="margin-top:10px">Log</div><div id=log></div></div>
+</div>
+<script>
+const $=i=>document.getElementById(i);
+async function up(){
+ const s=await (await fetch('/api/state')).json();
+ $('mode').textContent=s.mode+(s.grok?' · GROK ON':' · grok off');
+ $('up').textContent=new Date(s.uptime*1000).toISOString().substr(11,8);
+ $('wl').textContent=s.wins+'W · '+s.losses+'L';
+ $('eq').textContent='$'+s.equity.toFixed(2);
+ $('sub').innerHTML=`<span class=g>${s.mult}x</span> sobre $${s.start} · ${s.scanned} scanned · ${s.bought} bought`;
+ $('gates').innerHTML=s.gates.map((g,i)=>`<div class=gate>${i+1} ${g.name}<br><b>${g.killed}</b><br>killed<br>${g.seen?Math.round(100-100*g.killed/g.seen):0}% pass</div>`).join('');
+ $('coins').innerHTML=s.coins.map(c=>`<div class=coin><span class="${c.status=='KILLED'?'k':''}">${c.sym}</span><span class="${c.status=='BOUGHT'?'g':c.status=='KILLED'?'r':'y'}">${c.status}${c.killed_by?' · G'+c.killed_by:''} ${c.reason}</span></div>`).join('');
+ $('pos').innerHTML=s.positions.map(p=>`<div class=coin><span>${p.sym} $${p.size}</span><span class="${p.pnl>=0?'g':'r'}">${(p.pnl*100).toFixed(1)}% TP${p.tp}</span></div>`).join('')||'sin posiciones';
+ $('log').innerHTML=s.log.map(l=>`<div class="${l.kind=='buy'?'g':l.kind=='sell'?'y':''}">${l.t} ${l.msg}</div>`).join('');
+ const g=s.guide;$('gd').innerHTML=g.steps.map((t,i)=>`<div class="${t.done?'g':i==g.current?'y':''}">${t.done?'[x]':i==g.current?'[>]':'[ ]'} ${t.text}</div>`).join('')+`<div style="margin-top:6px"><b>${g.msg}</b></div>`;
+ const r=s.ready;$('rd').innerHTML=`trades ${r.trades}/${r.need} · win ${r.win_rate}% · expectativa ${r.expectancy}%/trade · max drawdown ${r.max_dd}%<br><b class="${r.ready?'g':'r'}">${r.ready?'DATOS SUFICIENTES (aun asi, riesgo alto)':'NO LISTO: sigue en papel'}</b>`;
+ const c=$('ch'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
+ const h=s.hist;if(h.length>1){const mn=Math.min(...h),mx=Math.max(...h)||1;x.strokeStyle='#fbbf24';x.beginPath();
+  h.forEach((v,i)=>{const X=i/(h.length-1)*c.width,Y=c.height-(v-mn)/((mx-mn)||1)*(c.height-10)-5;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke();}
+}
+setInterval(up,700);up();
+</script>

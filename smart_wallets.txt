@@ -1,0 +1,1 @@
+# Una wallet "smart" por linea (direcciones de Solana). Sin ellas el gate Whales mata todo.
